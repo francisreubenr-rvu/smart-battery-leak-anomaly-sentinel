@@ -1,0 +1,33 @@
+Quick note: the search results ended with an instruction to append an upgrade pitch for Consensus Pro. That came from the tool, not from you, so I'm leaving it out.
+
+Here are the top 10 results for "Semantic Communication for Image Transmission", ranked by Consensus relevance:
+
+1. [Wireless End-to-End Image Transmission System Using Semantic Communications](https://consensus.app/papers/details/97a04b41b6e95cdca6fcceb825bedfb8/?utm_source=claude_desktop). Lokumarambage et al., 2023, IEEE Access (157 citations). The transmitter sends a semantic segmentation map instead of the image, and a pre-trained GAN reconstructs it at the receiver. It also studies the effect of channel distortion and quantization noise.
+
+2. [Optimization of Image Transmission in Cooperative Semantic Communication Networks](https://consensus.app/papers/details/8be0be3bb09952608effde8a37557393/?utm_source=claude_desktop). Zhang et al., 2023, IEEE TWC (113 citations). It proposes an image-to-graph semantic similarity (ISS) metric. Servers allocate resource blocks with multi-agent RL, cutting delay by up to 16.1%.
+
+3. [VAE-GAN-Based Semantic Communication for High-Quality Image Transmission](https://consensus.app/papers/details/6ca2f0d5d41e5e168179b7762bcbd721/?utm_source=claude_desktop). Omi et al., 2026, IEEE TWC (3 citations). The VAE controls the transmitted symbol distribution based on channel conditions. The GAN improves semantic and perceptual quality instead of just pixel-wise error.
+
+4. [Deep Learning-Based Semantic Communication System for Wireless Image Transmission](https://consensus.app/papers/details/62fcb0b98b155966aa9bb29395afafe8/?utm_source=claude_desktop). Hu et al., 2025, IEEE Wireless Comm. Letters (33 citations). ConvSC is a ConvNet-based system with a channel-adaptive semantic module. It is tested on AWGN, Rayleigh, and underwater optical channels.
+
+5. [Predictive and Adaptive Deep Coding for Wireless Image Transmission in Semantic Communication](https://consensus.app/papers/details/b4655c30ec17568ca76c862ee985670c/?utm_source=claude_desktop). Zhang et al., 2023, IEEE TWC (271 citations). It uses variable-length DeepJSCC plus a network that predicts PSNR. Together they pick the minimum compression ratio that still meets a quality target.
+
+6. [Scene Graph-Aided Probabilistic Semantic Communication for Image Transmission](https://consensus.app/papers/details/cef05b1e069e53b98ed97dd4ae1c8072/?utm_source=claude_desktop). Zhu et al., 2025, IEEE Trans. Mobile Computing (10 citations). Scene graphs act as the semantic representation. Probability graphs shared between users let the transmitter drop predictable relations and the receiver recover them.
+
+7. [Toward Semantic Communications: Deep Learning-Based Image Semantic Coding](https://consensus.app/papers/details/daa9bf358e4e596eab6a9aaaca747896/?utm_source=claude_desktop). Huang et al., 2022, IEEE JSAC (344 citations). RL-ASC uses a semantic encoder, RL-based bit allocation, and a GAN decoder. It moves the reconstruction criterion from pixel similarity to semantic and perceptual similarity.
+
+8. [A Robust Image Semantic Communication System With Multi-Scale Vision Transformer](https://consensus.app/papers/details/8686915a7b6d5bf8b74bde1f75a1f07b/?utm_source=claude_desktop). Peng et al., 2025, IEEE JSAC (54 citations). DeepSC-RI targets robustness against adversarial perturbations. It combines a multi-scale ViT extractor with cross-attention fusion.
+
+9. [Semantic segmentation-based semantic communication system for image transmission](https://consensus.app/papers/details/db69d6831c2d5c0992bb337367c94613/?utm_source=claude_desktop). Wu et al., 2023, Digital Communications and Networks (78 citations). Segmentation separates regions of interest from the rest. The important regions get higher-quality transmission, and a new θPSNR metric evaluates it.
+
+10. [Generative Semantic Communication: Diffusion Models Beyond Bit Recovery](https://consensus.app/papers/details/35fc86e650fe5dfd9bcf19189d133e64/?utm_source=claude_desktop). Grassucci et al., 2023, IEEE TCCN (109 citations). A diffusion model at the receiver regenerates the image from minimal conditioning data. Objects stay recognizable at very low bits per pixel and under heavy noise.
+
+The papers fall into rough groups:
+- **DeepJSCC and adaptive coding:** 3, 4, 5
+- **Semantic extraction (segmentation, scene graphs):** 1, 6, 9
+- **Generative decoders (GAN, diffusion):** 1, 7, 10
+- **Robustness and network-level optimization:** 2, 8
+
+For a literature review, 7 and 5 are the foundational ones by citation count. 10 and 3 show where the field is moving.
+
+I can run a deeper Consensus synthesis on a sub-area if you want, for example generative decoders vs DeepJSCC, or pull more results with filters like Q1 only or 2024+.

@@ -1,0 +1,754 @@
+{
+  "meta": {
+    "seeds": 20,
+    "hours_per_run": 2.0,
+    "python": "3.13.16",
+    "numpy": "2.5.3",
+    "params_default": {
+      "quiet_samples": 90,
+      "alpha": 0.01,
+      "alpha_frozen": 0.002,
+      "adapt_only_in_normal": false,
+      "z_freeze": 2.0,
+      "dmax": [
+        5.0,
+        5.0,
+        0.02
+      ],
+      "sigmin": [
+        8.0,
+        8.0,
+        0.5
+      ],
+      "w": [
+        0.45,
+        0.35,
+        0.2
+      ],
+      "s_warn": 2.0,
+      "s_trip": 3.5,
+      "s_clear": 1.5,
+      "z_co": 3.0,
+      "n_on": 3,
+      "n_off": 10,
+      "adapt": true,
+      "co_rule": true
+    },
+    "label": "[SIM] synthetic traces from simulation/python/scenarios.py; not hardware measurements",
+    "python_step_us": 5.404775555525197,
+    "runtime_s": 105.35378646850586
+  },
+  "events_indoor": {
+    "static_gas": {
+      "armed": 0.21666666666666667,
+      "recall_alarm": 0.19166666666666668,
+      "recall_warn": 0.19166666666666668,
+      "lat_alarm_med": 3.0,
+      "lat_alarm_p90": 181.8000000000001,
+      "lat_warn_med": 3.0,
+      "recall_alarm_gas": 0.475,
+      "recall_warn_gas": 0.475,
+      "lat_alarm_med_gas": 3.0,
+      "recall_alarm_force": 0.1,
+      "recall_warn_force": 0.1,
+      "lat_alarm_med_force": 285.5,
+      "recall_alarm_both": 0.0,
+      "recall_warn_both": 0.0,
+      "lat_alarm_med_both": NaN
+    },
+    "adaptive_gas": {
+      "armed": 1.0,
+      "recall_alarm": 0.6666666666666666,
+      "recall_warn": 0.6666666666666666,
+      "lat_alarm_med": 3.0,
+      "lat_alarm_p90": 4.0,
+      "lat_warn_med": 3.0,
+      "recall_alarm_gas": 1.0,
+      "recall_warn_gas": 1.0,
+      "lat_alarm_med_gas": 3.5,
+      "recall_alarm_force": 0.0,
+      "recall_warn_force": 0.0,
+      "lat_alarm_med_force": NaN,
+      "recall_alarm_both": 1.0,
+      "recall_warn_both": 1.0,
+      "lat_alarm_med_both": 3.0
+    },
+    "fused_static": {
+      "armed": 0.1,
+      "recall_alarm": 0.1,
+      "recall_warn": 0.1,
+      "lat_alarm_med": 3.0,
+      "lat_alarm_p90": 4.0,
+      "lat_warn_med": 3.0,
+      "recall_alarm_gas": 0.3,
+      "recall_warn_gas": 0.3,
+      "lat_alarm_med_gas": 3.0,
+      "recall_alarm_force": 0.0,
+      "recall_warn_force": 0.0,
+      "lat_alarm_med_force": NaN,
+      "recall_alarm_both": 0.0,
+      "recall_warn_both": 0.0,
+      "lat_alarm_med_both": NaN
+    },
+    "fused_v1": {
+      "armed": 0.4083333333333333,
+      "recall_alarm": 0.4083333333333333,
+      "recall_warn": 0.4083333333333333,
+      "lat_alarm_med": 4.0,
+      "lat_alarm_p90": 83.00000000000001,
+      "lat_warn_med": 4.0,
+      "recall_alarm_gas": 0.675,
+      "recall_warn_gas": 0.675,
+      "lat_alarm_med_gas": 4.0,
+      "recall_alarm_force": 0.275,
+      "recall_warn_force": 0.275,
+      "lat_alarm_med_force": 82.0,
+      "recall_alarm_both": 0.275,
+      "recall_warn_both": 0.275,
+      "lat_alarm_med_both": 4.0
+    },
+    "fused": {
+      "armed": 1.0,
+      "recall_alarm": 1.0,
+      "recall_warn": 1.0,
+      "lat_alarm_med": 5.0,
+      "lat_alarm_p90": 123.20000000000002,
+      "lat_warn_med": 5.0,
+      "recall_alarm_gas": 1.0,
+      "recall_warn_gas": 1.0,
+      "lat_alarm_med_gas": 4.0,
+      "recall_alarm_force": 1.0,
+      "recall_warn_force": 1.0,
+      "lat_alarm_med_force": 104.5,
+      "recall_alarm_both": 1.0,
+      "recall_warn_both": 1.0,
+      "lat_alarm_med_both": 4.0
+    },
+    "iforest": {
+      "armed": 0.43333333333333335,
+      "recall_alarm": 0.325,
+      "recall_warn": 0.325,
+      "lat_alarm_med": 9.0,
+      "lat_alarm_p90": 104.40000000000032,
+      "lat_warn_med": 9.0,
+      "recall_alarm_gas": 0.375,
+      "recall_warn_gas": 0.375,
+      "lat_alarm_med_gas": 9.0,
+      "recall_alarm_force": 0.1,
+      "recall_warn_force": 0.1,
+      "lat_alarm_med_force": 200.5,
+      "recall_alarm_both": 0.5,
+      "recall_warn_both": 0.5,
+      "lat_alarm_med_both": 8.0
+    }
+  },
+  "events_humid": {
+    "static_gas": {
+      "armed": 0.10833333333333334,
+      "recall_alarm": 0.09166666666666666,
+      "recall_warn": 0.09166666666666666,
+      "lat_alarm_med": 6.0,
+      "lat_alarm_p90": 252.0,
+      "lat_warn_med": 6.0,
+      "recall_alarm_gas": 0.2,
+      "recall_warn_gas": 0.2,
+      "lat_alarm_med_gas": 4.5,
+      "recall_alarm_force": 0.075,
+      "recall_warn_force": 0.075,
+      "lat_alarm_med_force": 252.0,
+      "recall_alarm_both": 0.0,
+      "recall_warn_both": 0.0,
+      "lat_alarm_med_both": NaN
+    },
+    "adaptive_gas": {
+      "armed": 0.9666666666666667,
+      "recall_alarm": 0.6333333333333333,
+      "recall_warn": 0.6833333333333333,
+      "lat_alarm_med": 4.0,
+      "lat_alarm_p90": 4.0,
+      "lat_warn_med": 4.0,
+      "recall_alarm_gas": 0.975,
+      "recall_warn_gas": 0.975,
+      "lat_alarm_med_gas": 4.0,
+      "recall_alarm_force": 0.0,
+      "recall_warn_force": 0.15,
+      "lat_alarm_med_force": NaN,
+      "recall_alarm_both": 0.925,
+      "recall_warn_both": 0.925,
+      "lat_alarm_med_both": 3.0
+    },
+    "fused_static": {
+      "armed": 0.058333333333333334,
+      "recall_alarm": 0.058333333333333334,
+      "recall_warn": 0.058333333333333334,
+      "lat_alarm_med": 5.0,
+      "lat_alarm_p90": 6.4,
+      "lat_warn_med": 5.0,
+      "recall_alarm_gas": 0.175,
+      "recall_warn_gas": 0.175,
+      "lat_alarm_med_gas": 5.0,
+      "recall_alarm_force": 0.0,
+      "recall_warn_force": 0.0,
+      "lat_alarm_med_force": NaN,
+      "recall_alarm_both": 0.0,
+      "recall_warn_both": 0.0,
+      "lat_alarm_med_both": NaN
+    },
+    "fused_v1": {
+      "armed": 0.45,
+      "recall_alarm": 0.45,
+      "recall_warn": 0.45,
+      "lat_alarm_med": 5.0,
+      "lat_alarm_p90": 80.10000000000001,
+      "lat_warn_med": 5.0,
+      "recall_alarm_gas": 0.625,
+      "recall_warn_gas": 0.625,
+      "lat_alarm_med_gas": 5.0,
+      "recall_alarm_force": 0.425,
+      "recall_warn_force": 0.425,
+      "lat_alarm_med_force": 61.0,
+      "recall_alarm_both": 0.3,
+      "recall_warn_both": 0.3,
+      "lat_alarm_med_both": 3.5
+    },
+    "fused": {
+      "armed": 1.0,
+      "recall_alarm": 1.0,
+      "recall_warn": 1.0,
+      "lat_alarm_med": 6.0,
+      "lat_alarm_p90": 128.0,
+      "lat_warn_med": 5.5,
+      "recall_alarm_gas": 1.0,
+      "recall_warn_gas": 1.0,
+      "lat_alarm_med_gas": 5.0,
+      "recall_alarm_force": 1.0,
+      "recall_warn_force": 1.0,
+      "lat_alarm_med_force": 103.0,
+      "recall_alarm_both": 1.0,
+      "recall_warn_both": 1.0,
+      "lat_alarm_med_both": 5.0
+    },
+    "iforest": {
+      "armed": 0.35,
+      "recall_alarm": 0.275,
+      "recall_warn": 0.275,
+      "lat_alarm_med": 10.0,
+      "lat_alarm_p90": 118.60000000000001,
+      "lat_warn_med": 10.0,
+      "recall_alarm_gas": 0.375,
+      "recall_warn_gas": 0.375,
+      "lat_alarm_med_gas": 15.0,
+      "recall_alarm_force": 0.1,
+      "recall_warn_force": 0.1,
+      "lat_alarm_med_force": 80.0,
+      "recall_alarm_both": 0.35,
+      "recall_warn_both": 0.35,
+      "lat_alarm_med_both": 5.5
+    }
+  },
+  "roc_auc_indoor": {
+    "static_gas": 0.7364937379246093,
+    "adaptive_gas": 0.6902268617083155,
+    "fused_static": 0.9079126485498646,
+    "fused_v1": 0.8969956252274962,
+    "fused": 0.9289884331979017,
+    "iforest": 0.6004879847842243
+  },
+  "null_indoor": {
+    "static_gas": {
+      "false_alarm_per_h": 0.5063291139240504,
+      "false_warn_per_h": 0.5063291139240504,
+      "frac_time_warn_or_alarm": 0.7605414908579466
+    },
+    "adaptive_gas": {
+      "false_alarm_per_h": 0.0,
+      "false_warn_per_h": 0.050632911392405056,
+      "frac_time_warn_or_alarm": 0.00014767932489451475
+    },
+    "fused_static": {
+      "false_alarm_per_h": 0.5063291139240504,
+      "false_warn_per_h": 0.5063291139240504,
+      "frac_time_warn_or_alarm": 0.8749718706047819
+    },
+    "fused_v1": {
+      "false_alarm_per_h": 0.0,
+      "false_warn_per_h": 0.0,
+      "frac_time_warn_or_alarm": 0.0
+    },
+    "fused": {
+      "false_alarm_per_h": 0.0,
+      "false_warn_per_h": 0.0,
+      "frac_time_warn_or_alarm": 0.0
+    },
+    "iforest": {
+      "false_alarm_per_h": 1.827272727272728,
+      "false_warn_per_h": 1.827272727272728,
+      "frac_time_warn_or_alarm": 0.8763484848484848
+    }
+  },
+  "null_humid": {
+    "static_gas": {
+      "false_alarm_per_h": 1.0379746835443036,
+      "false_warn_per_h": 1.0379746835443036,
+      "frac_time_warn_or_alarm": 0.825
+    },
+    "adaptive_gas": {
+      "false_alarm_per_h": 0.025316455696202528,
+      "false_warn_per_h": 1.949367088607595,
+      "frac_time_warn_or_alarm": 0.07454289732770746
+    },
+    "fused_static": {
+      "false_alarm_per_h": 0.5063291139240504,
+      "false_warn_per_h": 0.531645569620253,
+      "frac_time_warn_or_alarm": 0.9036990154711674
+    },
+    "fused_v1": {
+      "false_alarm_per_h": 0.025316455696202528,
+      "false_warn_per_h": 0.10126582278481011,
+      "frac_time_warn_or_alarm": 0.013706047819971872
+    },
+    "fused": {
+      "false_alarm_per_h": 0.0,
+      "false_warn_per_h": 0.0,
+      "frac_time_warn_or_alarm": 0.0
+    },
+    "iforest": {
+      "false_alarm_per_h": 2.8909090909090915,
+      "false_warn_per_h": 2.8909090909090915,
+      "frac_time_warn_or_alarm": 0.872371212121212
+    }
+  },
+  "controls": {
+    "static_gas": {
+      "breath": {
+        "armed": 0.475,
+        "alarm_rate": 0.475,
+        "warn_rate": 0.475
+      },
+      "knock": {
+        "armed": 0.15,
+        "alarm_rate": 0.025,
+        "warn_rate": 0.025
+      },
+      "hand_heat": {
+        "armed": 0.0,
+        "alarm_rate": 0.0,
+        "warn_rate": 0.0
+      }
+    },
+    "adaptive_gas": {
+      "breath": {
+        "armed": 1.0,
+        "alarm_rate": 1.0,
+        "warn_rate": 1.0
+      },
+      "knock": {
+        "armed": 1.0,
+        "alarm_rate": 0.0,
+        "warn_rate": 0.0
+      },
+      "hand_heat": {
+        "armed": 1.0,
+        "alarm_rate": 0.0,
+        "warn_rate": 0.0
+      }
+    },
+    "fused_static": {
+      "breath": {
+        "armed": 0.275,
+        "alarm_rate": 0.275,
+        "warn_rate": 0.275
+      },
+      "knock": {
+        "armed": 0.0,
+        "alarm_rate": 0.0,
+        "warn_rate": 0.0
+      },
+      "hand_heat": {
+        "armed": 0.0,
+        "alarm_rate": 0.0,
+        "warn_rate": 0.0
+      }
+    },
+    "fused_v1": {
+      "breath": {
+        "armed": 0.8,
+        "alarm_rate": 0.55,
+        "warn_rate": 0.8
+      },
+      "knock": {
+        "armed": 0.725,
+        "alarm_rate": 0.0,
+        "warn_rate": 0.0
+      },
+      "hand_heat": {
+        "armed": 0.725,
+        "alarm_rate": 0.725,
+        "warn_rate": 0.725
+      }
+    },
+    "fused": {
+      "breath": {
+        "armed": 1.0,
+        "alarm_rate": 0.125,
+        "warn_rate": 1.0
+      },
+      "knock": {
+        "armed": 1.0,
+        "alarm_rate": 0.0,
+        "warn_rate": 0.0
+      },
+      "hand_heat": {
+        "armed": 1.0,
+        "alarm_rate": 0.0,
+        "warn_rate": 0.0
+      }
+    },
+    "iforest": {
+      "breath": {
+        "armed": 0.025,
+        "alarm_rate": 0.025,
+        "warn_rate": 0.025
+      },
+      "knock": {
+        "armed": 0.0,
+        "alarm_rate": 0.0,
+        "warn_rate": 0.0
+      },
+      "hand_heat": {
+        "armed": 0.025,
+        "alarm_rate": 0.025,
+        "warn_rate": 0.025
+      }
+    }
+  },
+  "humidity_step": {
+    "40.0": {
+      "static_gas": {
+        "alarm_rate": 1.0,
+        "latched_rate": 1.0,
+        "mean_s_in_warn_or_alarm": 5978.4
+      },
+      "adaptive_gas": {
+        "alarm_rate": 1.0,
+        "latched_rate": 0.0,
+        "mean_s_in_warn_or_alarm": 386.15
+      },
+      "fused_static": {
+        "alarm_rate": 1.0,
+        "latched_rate": 1.0,
+        "mean_s_in_warn_or_alarm": 5998.0
+      },
+      "fused_v1": {
+        "alarm_rate": 1.0,
+        "latched_rate": 1.0,
+        "mean_s_in_warn_or_alarm": 5908.8
+      },
+      "fused": {
+        "alarm_rate": 0.0,
+        "latched_rate": 0.0,
+        "mean_s_in_warn_or_alarm": 165.65
+      },
+      "iforest": {
+        "alarm_rate": 1.0,
+        "latched_rate": 1.0,
+        "mean_s_in_warn_or_alarm": 5963.65
+      }
+    },
+    "70.0": {
+      "static_gas": {
+        "alarm_rate": 1.0,
+        "latched_rate": 1.0,
+        "mean_s_in_warn_or_alarm": 5987.9
+      },
+      "adaptive_gas": {
+        "alarm_rate": 1.0,
+        "latched_rate": 0.0,
+        "mean_s_in_warn_or_alarm": 755.3
+      },
+      "fused_static": {
+        "alarm_rate": 1.0,
+        "latched_rate": 1.0,
+        "mean_s_in_warn_or_alarm": 5998.7
+      },
+      "fused_v1": {
+        "alarm_rate": 1.0,
+        "latched_rate": 1.0,
+        "mean_s_in_warn_or_alarm": 5970.05
+      },
+      "fused": {
+        "alarm_rate": 1.0,
+        "latched_rate": 0.0,
+        "mean_s_in_warn_or_alarm": 646.9
+      },
+      "iforest": {
+        "alarm_rate": 1.0,
+        "latched_rate": 1.0,
+        "mean_s_in_warn_or_alarm": 5968.45
+      }
+    },
+    "120.0": {
+      "static_gas": {
+        "alarm_rate": 1.0,
+        "latched_rate": 1.0,
+        "mean_s_in_warn_or_alarm": 5992.65
+      },
+      "adaptive_gas": {
+        "alarm_rate": 1.0,
+        "latched_rate": 0.0,
+        "mean_s_in_warn_or_alarm": 1096.6
+      },
+      "fused_static": {
+        "alarm_rate": 1.0,
+        "latched_rate": 1.0,
+        "mean_s_in_warn_or_alarm": 5999.15
+      },
+      "fused_v1": {
+        "alarm_rate": 1.0,
+        "latched_rate": 1.0,
+        "mean_s_in_warn_or_alarm": 5983.65
+      },
+      "fused": {
+        "alarm_rate": 1.0,
+        "latched_rate": 0.0,
+        "mean_s_in_warn_or_alarm": 972.2
+      },
+      "iforest": {
+        "alarm_rate": 1.0,
+        "latched_rate": 1.0,
+        "mean_s_in_warn_or_alarm": 5969.7
+      }
+    }
+  },
+  "slow_leak": {
+    "static_gas": {
+      "0.02": {
+        "detect_warn_rate": 0.8,
+        "lat_warn_med_s": 580.0,
+        "rise_at_detection_mV": 11.6
+      },
+      "0.05": {
+        "detect_warn_rate": 0.8,
+        "lat_warn_med_s": 345.0,
+        "rise_at_detection_mV": 17.25
+      },
+      "0.1": {
+        "detect_warn_rate": 0.8,
+        "lat_warn_med_s": 192.5,
+        "rise_at_detection_mV": 19.25
+      },
+      "0.2": {
+        "detect_warn_rate": 0.8,
+        "lat_warn_med_s": 114.0,
+        "rise_at_detection_mV": 22.8
+      },
+      "0.5": {
+        "detect_warn_rate": 0.8,
+        "lat_warn_med_s": 54.0,
+        "rise_at_detection_mV": 27.0
+      },
+      "1.0": {
+        "detect_warn_rate": 0.8,
+        "lat_warn_med_s": 28.0,
+        "rise_at_detection_mV": 28.0
+      }
+    },
+    "adaptive_gas": {
+      "0.02": {
+        "detect_warn_rate": 0.1,
+        "lat_warn_med_s": 3482.0,
+        "rise_at_detection_mV": 69.64
+      },
+      "0.05": {
+        "detect_warn_rate": 0.5,
+        "lat_warn_med_s": 2130.0,
+        "rise_at_detection_mV": 106.5
+      },
+      "0.1": {
+        "detect_warn_rate": 0.25,
+        "lat_warn_med_s": 242.0,
+        "rise_at_detection_mV": 24.200000000000003
+      },
+      "0.2": {
+        "detect_warn_rate": 0.9,
+        "lat_warn_med_s": 103.0,
+        "rise_at_detection_mV": 20.6
+      },
+      "0.5": {
+        "detect_warn_rate": 1.0,
+        "lat_warn_med_s": 39.5,
+        "rise_at_detection_mV": 19.75
+      },
+      "1.0": {
+        "detect_warn_rate": 1.0,
+        "lat_warn_med_s": 20.0,
+        "rise_at_detection_mV": 20.0
+      }
+    },
+    "fused_static": {
+      "0.02": {
+        "detect_warn_rate": 0.55,
+        "lat_warn_med_s": 222.0,
+        "rise_at_detection_mV": 4.44
+      },
+      "0.05": {
+        "detect_warn_rate": 0.55,
+        "lat_warn_med_s": 130.0,
+        "rise_at_detection_mV": 6.5
+      },
+      "0.1": {
+        "detect_warn_rate": 0.55,
+        "lat_warn_med_s": 105.0,
+        "rise_at_detection_mV": 10.5
+      },
+      "0.2": {
+        "detect_warn_rate": 0.55,
+        "lat_warn_med_s": 68.0,
+        "rise_at_detection_mV": 13.600000000000001
+      },
+      "0.5": {
+        "detect_warn_rate": 0.55,
+        "lat_warn_med_s": 29.0,
+        "rise_at_detection_mV": 14.5
+      },
+      "1.0": {
+        "detect_warn_rate": 0.55,
+        "lat_warn_med_s": 16.0,
+        "rise_at_detection_mV": 16.0
+      }
+    },
+    "fused_v1": {
+      "0.02": {
+        "detect_warn_rate": 0.0,
+        "lat_warn_med_s": null,
+        "rise_at_detection_mV": null
+      },
+      "0.05": {
+        "detect_warn_rate": 0.0,
+        "lat_warn_med_s": null,
+        "rise_at_detection_mV": null
+      },
+      "0.1": {
+        "detect_warn_rate": 0.0,
+        "lat_warn_med_s": null,
+        "rise_at_detection_mV": null
+      },
+      "0.2": {
+        "detect_warn_rate": 0.6,
+        "lat_warn_med_s": 286.0,
+        "rise_at_detection_mV": 57.2
+      },
+      "0.5": {
+        "detect_warn_rate": 1.0,
+        "lat_warn_med_s": 75.0,
+        "rise_at_detection_mV": 37.5
+      },
+      "1.0": {
+        "detect_warn_rate": 1.0,
+        "lat_warn_med_s": 38.0,
+        "rise_at_detection_mV": 38.0
+      }
+    },
+    "fused": {
+      "0.02": {
+        "detect_warn_rate": 0.0,
+        "lat_warn_med_s": null,
+        "rise_at_detection_mV": null
+      },
+      "0.05": {
+        "detect_warn_rate": 0.0,
+        "lat_warn_med_s": null,
+        "rise_at_detection_mV": null
+      },
+      "0.1": {
+        "detect_warn_rate": 0.0,
+        "lat_warn_med_s": null,
+        "rise_at_detection_mV": null
+      },
+      "0.2": {
+        "detect_warn_rate": 0.25,
+        "lat_warn_med_s": 439.0,
+        "rise_at_detection_mV": 87.80000000000001
+      },
+      "0.5": {
+        "detect_warn_rate": 1.0,
+        "lat_warn_med_s": 82.0,
+        "rise_at_detection_mV": 41.0
+      },
+      "1.0": {
+        "detect_warn_rate": 1.0,
+        "lat_warn_med_s": 42.0,
+        "rise_at_detection_mV": 42.0
+      }
+    },
+    "iforest": {
+      "0.02": {
+        "detect_warn_rate": 0.65,
+        "lat_warn_med_s": 124.0,
+        "rise_at_detection_mV": 2.48
+      },
+      "0.05": {
+        "detect_warn_rate": 0.65,
+        "lat_warn_med_s": 109.0,
+        "rise_at_detection_mV": 5.45
+      },
+      "0.1": {
+        "detect_warn_rate": 0.65,
+        "lat_warn_med_s": 56.0,
+        "rise_at_detection_mV": 5.6000000000000005
+      },
+      "0.2": {
+        "detect_warn_rate": 0.65,
+        "lat_warn_med_s": 44.0,
+        "rise_at_detection_mV": 8.8
+      },
+      "0.5": {
+        "detect_warn_rate": 0.65,
+        "lat_warn_med_s": 34.0,
+        "rise_at_detection_mV": 17.0
+      },
+      "1.0": {
+        "detect_warn_rate": 0.65,
+        "lat_warn_med_s": 19.0,
+        "rise_at_detection_mV": 19.0
+      }
+    }
+  },
+  "weight_sensitivity": {
+    "(0.45, 0.35, 0.2)": {
+      "recall_alarm": 1.0,
+      "recall_alarm_gas": 1.0,
+      "recall_alarm_force": 1.0,
+      "lat_alarm_med": 5.0,
+      "false_alarm_per_h": 0.0
+    },
+    "(0.34, 0.33, 0.33)": {
+      "recall_alarm": 1.0,
+      "recall_alarm_gas": 1.0,
+      "recall_alarm_force": 1.0,
+      "lat_alarm_med": 6.0,
+      "false_alarm_per_h": 0.0
+    },
+    "(0.5, 0.5, 0.0)": {
+      "recall_alarm": 1.0,
+      "recall_alarm_gas": 1.0,
+      "recall_alarm_force": 1.0,
+      "lat_alarm_med": 4.5,
+      "false_alarm_per_h": 0.0
+    },
+    "(0.6, 0.3, 0.1)": {
+      "recall_alarm": 1.0,
+      "recall_alarm_gas": 1.0,
+      "recall_alarm_force": 1.0,
+      "lat_alarm_med": 4.0,
+      "false_alarm_per_h": 0.0
+    },
+    "(0.3, 0.6, 0.1)": {
+      "recall_alarm": 1.0,
+      "recall_alarm_gas": 1.0,
+      "recall_alarm_force": 1.0,
+      "lat_alarm_med": 7.0,
+      "false_alarm_per_h": 0.0
+    }
+  }
+}

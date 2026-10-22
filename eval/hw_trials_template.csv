@@ -1,0 +1,8 @@
+trial_id,date,operator,event_type,stimulus_detail,ambient_C,ambient_RH_est,mark_uptime_s,alarm_uptime_s,latency_s,state_reached,peak_S,peak_z_gas,peak_z_force,peak_z_temp,false_alarm,recovery_s,video_file,notes
+T01,,,gas,IPA swab at port 5 s,,,,,,,,,,,,,,
+T02,,,force,thumb press 20 s,,,,,,,,,,,,,,
+T03,,,both,IPA swab + 500 g weight + hand on probe,,,,,,,,,,,,,,
+C01,,,breath,exhale at 30 cm,,,,,,,,,,,,,,
+C02,,,knock,knuckle tap on bench,,,,,,,,,,,,,,
+C03,,,hand_heat,hand cupped near probe 60 s,,,,,,,,,,,,,,
+N01,,,null,2 h no stimulus (door and fan normal),,,,,,,,,,,,,,

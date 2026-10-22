@@ -1,0 +1,7 @@
+# Wokwi for VS Code: build the offline firmware first
+#   cd firmware && pio run -e esp32dev_offline
+# then open this folder in VS Code and run "Wokwi: Start Simulator".
+[wokwi]
+version = 1
+firmware = "../../firmware/.pio/build/esp32dev_offline/firmware.bin"
+elf = "../../firmware/.pio/build/esp32dev_offline/firmware.elf"

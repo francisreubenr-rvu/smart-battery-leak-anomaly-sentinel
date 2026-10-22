@@ -1,0 +1,5 @@
+# Wokwi web editor library list (Library Manager names)
+OneWire
+DallasTemperature
+Adafruit SSD1306
+Adafruit GFX Library

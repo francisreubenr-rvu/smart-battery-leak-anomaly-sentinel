@@ -1,0 +1,228 @@
+% Smart Battery Leak and Anomaly Sentinel
+% IEEE-conference-style paper. IEEEtran.cls was not available in the build environment,
+% so this uses article + two columns + Times with IEEE-like margins and the ieeetr
+% bibliography style. To switch to the official class, replace the preamble with
+% \documentclass[conference]{IEEEtran} and use IEEEtran.bst.
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage[top=0.75in,bottom=1in,left=0.625in,right=0.625in,columnsep=0.25in]{geometry}
+\usepackage{courier}
+\usepackage{mathptmx}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\usepackage{caption}
+\captionsetup{font=footnotesize,labelfont=bf,labelsep=period}
+\setlength{\parskip}{0pt}
+\newcommand{\simtag}{\textsc{[sim]}}
+\newcommand{\littag}{\textsc{[lit]}}
+\newcommand{\hwtag}{\textsc{[hw-tbd]}}
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\Alph{subsection}}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}{1.2ex plus .5ex}{0.6ex}{\centering\normalfont\scshape}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{1ex plus .3ex}{0.4ex}{\normalfont\itshape}}
+\makeatother
+
+\title{\vspace{-1.2em}\Large Smart Battery Leak and Anomaly Sentinel: Drift-Tolerant\\Multi-Sensor Fusion for Early Warning in Small Lithium-Ion Packs}
+\author{
+\begin{tabular}{c}
+Francis Reuben R, Avaneesh Rajesh Shetty, Mohammed Affan Khan, Vivek Gowda BN\\[2pt]
+\small School of Computer Science and Engineering, RV University, Bengaluru 560059, India\\
+\small \{francisreubenrbtech25, avaneeshrajeshshettybtech25, mohammdaffankhanbtech25, vivekgowdabnbtech25\}@rvu.edu.in\\[3pt]
+\small Guide: Dr. Sheela S, Assistant Professor, School of CSE, RV University\\
+\small Course: Internet of Things (CS2404), 2025--2026
+\end{tabular}}
+\date{\vspace{-2em}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Small lithium-ion packs can vent electrolyte vapour and swell before their voltage changes. Research sensors detect carbonate vapour at parts-per-billion levels, but none is a cheap embeddable module. We present a sub-Rs~2,000 ESP32 node that fuses a metal-oxide VOC sensor (MQ-135), a force-sensing resistor (FSR-402) on a preloaded plate, and a DS18B20 temperature probe. Each channel has a Welford-initialised, exponentially weighted baseline that is drift-limited, frozen per channel during an anomaly and relearned slowly; positive z-scores are fused into one score that drives a two-level alarm with debounce and hysteresis on GPIO, independent of the network. The detector is a single header compiled into the firmware and, unchanged, into a host test that proves it numerically identical to the Python simulator. In simulation over 20 seeds per scenario, the proposed detector was armed for and detected 100\% of gas, swelling and combined events (median latency 4\,s for gas, 104\,s for a 300\,s swelling ramp) with zero false alarms per hour under modelled drift, whereas a static boot baseline spent 76\% of a quiet run in alarm. Simulation also exposed a deadlock in our original specification, which never re-armed after its first alarm, and two limitations of the final design: breath reaches the warning level, and ramps slower than about 0.2\,mV/s are learned as drift. The node detects anomalies; it does not identify electrolyte. Hardware results will follow a protocol defined in advance and are pending.
+\end{abstract}
+
+\noindent\textbf{\textit{Index Terms:}} lithium-ion battery safety, electrolyte leakage, cell swelling, sensor fusion, anomaly detection, adaptive baseline, ESP32, Internet of Things.
+
+\section{Introduction}
+Lithium-ion electrolyte is a lithium salt in volatile organic carbonates such as dimethyl carbonate (DMC) and ethylene carbonate (EC) \cite{lu2020matter,zhao2025cof}. A damaged or ageing cell can leak this solvent, vent it with HF, CO and CO$_2$, or burn \cite{hildebrand2024overview}. Leakage is electrically silent: Lu \emph{et al.}\ detected DMC at 50\,ppb with an ionically conductive metal-organic framework and flagged a leaking commercial cell while its voltage stayed near that of a pristine cell for several hours, describing such sensors as urgently needed but lacking \cite{lu2020matter}. Mechanical signals also lead: a piezoresistive swelling sensor detected module-level thermal runaway 1,357\,s before explosion \littag{} \cite{bang2025swelling}, and strain has been reported to warn earlier than temperature \cite{gu2025strain}.
+
+Commercial early-warning systems target electric-vehicle and stationary packs and depend on selective sensors \cite{torrescastro2024,cai2021co2}. Small consumer packs (coin cells, 18650s, pouches, power banks) get nothing comparable. Student and hobby builds typically pair an ESP32 with an MQ-series gas sensor, store one clean-air reading at boot and compare against it indefinitely, which goes stale as metal-oxide sensors drift with humidity and temperature \cite{saruhan2021mox,abdullah2022drift}.
+
+This paper contributes: (i) a three-channel node adding a swelling channel to the usual gas sensor; (ii) a drift-limited, per-channel freeze-and-relearn baseline with one-sided weighted fusion and a co-occurrence rule; (iii) a network-independent alarm path; and (iv) a reproducible evaluation in which the firmware's detection core is proven identical to the simulator's, with an ablation against the hobby baseline, a learned baseline, and our own original specification. We state plainly what the node cannot do.
+
+\section{Related Work}
+\emph{Selective electrolyte sensing.} Metal-organic \cite{lu2020matter} and covalent-organic framework \cite{zhao2025cof} sensors reach ppb sensitivity for carbonate solvents but are laboratory devices. Hildebrand \emph{et al.}\ review detection methods for airborne electrolyte components \cite{hildebrand2024overview}.
+
+\emph{Gas-based early warning.} Venting precedes runaway, and CO$_2$ dominates first-vent gas \cite{cai2021co2,koch2018fast}. Detectability depends on the failure mode \cite{essl2021gas}. In tests of commercial diagnostics, VOC sensors warned about 7.1\,min ahead in a single-cell over-temperature test, after impedance spectroscopy and before hydrogen sensors \littag{} \cite{torrescastro2024}.
+
+\emph{Mechanical sensing.} Beyond swelling \cite{bang2025swelling} and strain \cite{gu2025strain}, Cai \emph{et al.}\ fused cell expansion force with enclosure CO$_2$ to detect internal shorts in large packs \cite{cai2020force}, the closest precedent for our gas-plus-force fusion. A patent uses an FSR to sense vent-gas pressure in a traction-battery housing \cite{iee2021fsr}; it does not sense cell swelling.
+
+\emph{On-device anomaly detection.} Isolation Forest isolates anomalies in short random paths \cite{liu2008iforest}; a 50-tree forest ran on an ESP32 under MicroPython in under 16\,ms with about 80\,KB of RAM \littag{} \cite{antonini2023tinyml}. Classical online statistics provide the alternatives we build on: Welford's update \cite{welford1962}, exponentially weighted averages \cite{roberts1959ewma,finch2009incremental} and CUSUM \cite{page1954cusum}.
+
+\section{System Architecture}
+Fig.~\ref{fig:arch} shows the node. The MQ-135 (5\,V heater, about 152\,mA \cite{hanwei_mq135}) sits face-down in a 500\,mL lidded bay with a swab port and two vents; its analog output passes a 15\,k/10\,k divider (gain 0.4) to GPIO34. The FSR-402 sits under a foam puck and top plate held by rubber bands for a repeatable preload, in a divider with a 10\,k resistor (the geometric mean of an expected 3--30\,k working range) to GPIO35. Both analog inputs are on ADC1 because ADC2 is used by the Wi-Fi driver; at 11\,dB attenuation the usable range is about 150--2450\,mV \cite{espidf_adc}. The DS18B20 \cite{maxim_ds18b20} is taped to the dummy cell on GPIO4 at 11-bit resolution.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/architecture.png}
+\caption{Architecture. The red path (sensors, detector, buzzer and LED) is serviced every loop before any network call; dashboard, OLED, log and MQTT are observers.}
+\label{fig:arch}
+\end{figure}
+
+The firmware samples at 1\,Hz (16-sample ADC averages, eFuse-calibrated). Each pass first services the BOOT button and drives the buzzer and RGB LED, then samples, runs the detector and re-drives the outputs, and only then updates the OLED, the LittleFS event log, a soft-AP dashboard over Server-Sent Events, and optional MQTT. A Wi-Fi stall can therefore delay observers but never the alarm. A short BOOT press acknowledges and mutes; a long press re-baselines. Once an alarm occurs it is latched on the LED and OLED until acknowledged, even if the detector later returns to normal.
+
+\section{Detection Method}
+\subsection{Baseline and standardisation}
+For the first $N=90$ samples each channel $i$ accumulates Welford statistics \cite{welford1962}: $n\!\leftarrow\!n{+}1$, $d\!=\!x\!-\!m$, $m\!\leftarrow\!m{+}d/n$, $M_2\!\leftarrow\!M_2{+}d(x{-}m)$. The baseline is then $\mu_i=m$, $\sigma_i^2=\max(M_2/(n{-}1),\,\sigma_{\min,i}^2)$ with floors of 8\,mV, 8\,mV and 0.5\,$^\circ$C (the DS18B20 accuracy \cite{maxim_ds18b20}). Thereafter
+\begin{equation}
+z_i=\frac{x_i-\mu_i}{\max(\sigma_i,\sigma_{\min,i})},\qquad S=\sum_i w_i\max(0,z_i),
+\end{equation}
+with $w=(0.45,0.35,0.20)$ for gas, force and temperature. Fusion is one-sided because each hazard raises its signal.
+
+\subsection{Adaptive baseline}
+After each sample, a quiet channel ($|z_i|<z_f=2$) updates
+\begin{align}
+\mu_i &\leftarrow \mu_i+\operatorname{clip}(\alpha d,\,\pm\Delta_i),\quad d=x_i-\mu_i,\\
+\sigma_i^2 &\leftarrow (1-\alpha)(\sigma_i^2+\alpha d^2),
+\end{align}
+with $\alpha=0.01$ (about 100\,s memory) \cite{roberts1959ewma,finch2009incremental} and per-step clamps $\Delta=(5\,\mathrm{mV},5\,\mathrm{mV},0.02\,^\circ\mathrm{C})$. An anomalous channel moves only its mean, at $\alpha_f=0.002$ (about 8\,min), and leaves its variance unchanged.
+
+\subsection{Alarm logic}
+Fig.~\ref{fig:sm} shows the state machine: WARN when $S\ge2$ for three samples; ALARM when, for three samples, $S\ge3.5$ or $z_{\mathrm{gas}}>3$ and $z_{\mathrm{force}}>3$ together; back to NORMAL when $S<1.5$ for ten samples.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/state_machine.png}
+\caption{Detector states with debounce (3 samples) and hysteresis (clear below 1.5 for 10 samples).}
+\label{fig:sm}
+\end{figure}
+
+\subsection{From specification v1 to v2}
+Our original specification (v1) updated baselines only in NORMAL, never relearned a frozen channel, and used a 0.07\,$^\circ$C temperature floor. Simulation showed that after the first alarm, every baseline froze, ordinary drift and the slow tail of the event kept $S$ above the clear level, and v1 never returned to NORMAL (Fig.~\ref{fig:deadlock}); a warm hand also tripped ALARM through temperature alone. A first v2 draft that relearned anomalous channels also fed their deviations into the variance, inflating $\sigma$ until swelling events vanished. The shipped v2 freezes per channel in every state, relearns slowly, never updates variance from anomalous samples, and floors temperature at the sensor's accuracy.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_v1_deadlock.png}
+\caption{\simtag{} The same indoor run through v1 and v2. v1 stays in ALARM after the first event and is never re-armed; v2 returns to NORMAL between events. Shaded: 420\,s scoring windows.}
+\label{fig:deadlock}
+\end{figure}
+
+\subsection{What an adaptive baseline cannot see}
+For a steady ramp of $r$ per sample, the EW mean lags by $L=r(1-\alpha)/\alpha$. With $\sigma$ at its floor, the channel freezes once $L\ge z_f\sigma_{\min}$, i.e.\ for $r\gtrsim\alpha z_f\sigma_{\min}=0.16$\,mV/s. But under a steady ramp the EW variance converges to $(1-\alpha)L^2$, so the steady-state $z$ tends to $1/\sqrt{1-\alpha}\approx1$, below $z_f$ for any ramp rate: detection of ramps relies on the onset transient. This is the price of drift tolerance, and it is quantified in Section~VII.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.72\textwidth]{figures/fig_traces_events.png}
+\caption{\simtag{} One indoor event run (seed 0): raw channels, fused score with WARN (2.0) and ALARM (3.5) levels, and states of the proposed detector and the static gas-only baseline. The static baseline alarms at the first event and never recovers.}
+\label{fig:traces}
+\end{figure*}
+
+\section{Implementation and Verification}
+The detector is one C++ header with no Arduino dependency. It is compiled into the firmware (Arduino-ESP32 core 3.3, PlatformIO) and into a host harness; a pytest suite feeds 108,000 simulated samples from every scenario through the harness and through a Python mirror, for both v1 and v2 parameters, and requires identical state sequences and scores within $10^{-9}$. All seven tests pass. Compile-time resources (measured): 48,560\,B static RAM (14.8\%) and 1,242,564\,B flash (39.5\% of a 3\,MB application partition) for the Wi-Fi build; with the default 1.25\,MB partition the build used 94.7\% of flash, so we use the no-OTA large-application partition. The bill of materials cost Rs~1,935 before and Rs~1,715 after a shop discount, against a synopsis estimate of Rs~1,746.
+
+\section{Experimental Setup}
+\emph{Simulation.} Traces are synthetic, with assumptions tied to qualitative behaviour in the literature: MOX drift of 40\,mV/h (indoor) or 80\,mV/h with larger humidity swings and air gusts (humid) \cite{saruhan2021mox,abdullah2022drift}; FSR creep of 2\% per time decade (under the 5\% specification \cite{interlink_fsr402}); temperature quantised to 0.125\,$^\circ$C. Events are an IPA puff (300--600\,mV, 20\,s rise, 120\,s clearance), a 300\,s swelling ramp (150--300\,mV), and both with 1--2\,$^\circ$C warming. Controls are breath, a 2\,s knock and hand warmth; stress tests are humidity steps and slow gas ramps. Each scenario runs 20 seeds of 2\,h. An event counts as detected only if the detector was in NORMAL just before it (armed) and reached ALARM within 420\,s.
+
+\emph{Comparators.} A static gas-only baseline (one boot baseline, 3-sigma trip; the hobby approach); adaptive gas-only; fused with a static baseline; fused v1; fused v2; and a 50-tree Isolation Forest trained once on the first 600\,s and never retrained.
+
+\emph{Hardware.} A protocol fixed before any measurement: three 2\,h null runs; ten gas, ten force and ten combined trials in random order; breath, knock and hand-heat controls; humidity steps; 240\,fps video for alarm latency; and on-device timing and heap telemetry. Scripts in the repository compute every metric from the captured stream.
+
+\section{Results}
+\begin{table}[t]
+\centering
+\caption{\simtag{} Indoor events and null runs (20 seeds $\times$ 2\,h). Latency is the median to ALARM for gas / force / both.}
+\label{tab:main}
+\footnotesize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Detector & Armed & Recall & Latency (s) & FA/h & In alarm \\
+\midrule
+Static gas-only & 22\% & 19\% & 3 / 286 / -- & 0.51 & 76\% \\
+Adaptive gas-only & 100\% & 67\% & 4 / -- / 3 & 0.00 & 0\% \\
+Fused, static & 10\% & 10\% & 3 / -- / -- & 0.51 & 87\% \\
+Fused v1 & 41\% & 41\% & 4 / 82 / 4 & 0.00 & 0\% \\
+\textbf{Fused v2} & \textbf{100\%} & \textbf{100\%} & \textbf{4 / 104 / 4} & \textbf{0.00} & \textbf{0\%} \\
+Isolation Forest & 43\% & 32\% & 9 / 200 / 8 & 1.83 & 88\% \\
+\bottomrule
+\end{tabular}
+\vspace{2pt}
+
+\raggedright\footnotesize FA/h: false ALARM onsets per hour in null runs. In alarm: fraction of a null run spent in WARN or ALARM.
+\end{table}
+
+Table~\ref{tab:main} gives the main \simtag{} result and Fig.~\ref{fig:traces} shows one run. v2 is armed for and detects every event, gas and combined events in about 4\,s and swelling ramps in about 104\,s, with no false alarms. Static detectors raise about one false onset per run but then stay alarmed for most of it, so they are not armed for later events; the time column exposes what the false-alarm rate hides. v1 detects what it is armed for but is armed for only 41\% of events. The never-retrained Isolation Forest drifts into alarm. In the humid regime v2 again reaches 100\% recall with zero false alarms (median latency 5\,/\,103\,/\,5\,s), while adaptive gas-only rises to 1.95 false WARNs per hour and Isolation Forest to 2.89 false alarms per hour. Sample-level ROC AUC is 0.929 for v2, 0.897 for v1, 0.908 for fused-static, 0.736 for static gas-only and 0.600 for Isolation Forest (Fig.~\ref{fig:roc}). Five weight vectors from $(0.3,0.6,0.1)$ to $(0.5,0.5,0)$ all gave 100\% recall and no false alarms, with median latency 4--7\,s: the weights matter little here.
+
+
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.92\columnwidth]{figures/fig_roc.png}
+\caption{\simtag{} Sample-level ROC on indoor event runs (scores after 600\,s).}
+\label{fig:roc}
+\end{figure}
+
+\emph{Controls and stress tests} \simtag{}. v2 never alarmed on knocks or hand warmth (v1: 72\% ALARM on hand warmth). Breath reached WARN in every v2 run and ALARM in 12\%. A persistent 70\,mV humidity step made v2 alarm and then relearn within about 11\,min (647\,s in WARN or ALARM), and a 40\,mV step produced only a 166\,s WARN; v1 and all static detectors stayed alarmed for the rest of the run. Gas ramps were detected in 100\% of armed v2 runs at 0.5 and 1.0\,mV/s (median 82 and 42\,s), 25\% at 0.2\,mV/s, and never at 0.1\,mV/s or slower.
+
+\emph{Hardware} \hwtag{}. Tables~\ref{tab:hw} and~\ref{tab:hwres} will be filled by \texttt{eval/analyze\_run.py} from the protocol above. No hardware number is reported in this draft; the empty cells are deliberate.
+
+\begin{table}[t]
+\centering
+\caption{\hwtag{} Hardware detection by stimulus (to be measured).}
+\label{tab:hw}
+\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Stimulus & Trials & Armed & ALARM & Median latency (s) \\
+\midrule
+IPA swab (gas) & 10 & pending & pending & pending \\
+Thumb press / weight (force) & 10 & pending & pending & pending \\
+Combined & 10 & pending & pending & pending \\
+Breath (control) & 5 & pending & pending & n/a \\
+Knock (control) & 5 & pending & pending & n/a \\
+Hand heat (control) & 5 & pending & pending & n/a \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{\hwtag{} Hardware null runs and resources (to be measured).}
+\label{tab:hwres}
+\footnotesize
+\begin{tabular}{@{}lc@{}}
+\toprule
+Metric & Value \\
+\midrule
+False ALARM per hour (3 $\times$ 2\,h null) & pending \\
+Fraction of null time in WARN or ALARM & pending \\
+Detector time per sample, median / p99 ($\mu$s) & pending \\
+Sensor read time per sample, median / p99 ($\mu$s) & pending \\
+Minimum free heap (B) & pending \\
+Stimulus to buzzer latency, 240\,fps video (s) & pending \\
+Stimulus to dashboard latency (s) & pending \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion and Limitations}
+The central trade-off is drift tolerance against sensitivity to slow change. The adaptive baseline is what removes false alarms under drift, and the same mechanism absorbs ramps below about 0.2\,mV/s at the pin. Whether a real slow seep in a small bay falls in that region is an open hardware question; a CUSUM stage \cite{page1954cusum} or a cap on variance growth are direct remedies.
+
+The MQ-135 is not selective \cite{hanwei_mq135}: it responds to alcohols, ammonia, smoke and humidity, so breath and solvents in the room are confounders and isopropyl alcohol is a surrogate for the event class, not for DMC. A humidity sensor with regression compensation \cite{abdullah2022drift} is the cheapest improvement. The FSR yields only qualitative force \cite{pololu_fsr} and creeps \cite{interlink_fsr402}, so the swelling channel is relative; a purpose-built swelling sensor's 22\,min lead time \cite{bang2025swelling} should not be expected. All \simtag{} numbers rest on modelled noise and event shapes written by the same team that wrote the detector; the code and seeds are public and the noise model is to be refitted from hardware. Finally, simulation earned its keep by breaking our own specification before any hardware existed.
+
+\section{Conclusion and Future Work}
+A three-channel, drift-tolerant fused detector built from about Rs~1,700 of consumer parts is feasible and testable. In simulation it detects gas, swelling and combined anomalies without false alarms under drift, where a static boot baseline spends most of its time alarmed. It cannot identify electrolyte and is blind to very slow ramps. Next steps are hardware validation with the published protocol, humidity compensation, a CUSUM stage for slow leaks, a periodically retrained on-device forest \cite{antonini2023tinyml}, and a selective carbonate sensor as such devices mature \cite{lu2020matter,zhao2025cof}.
+
+\section*{Acknowledgment}
+The authors thank Dr.\ Sheela S for guidance. AI assistance (Anthropic's Claude) was used for literature search, drafting, code generation and simulation; its use is documented in the project's process log, and all claims were checked against the cited sources.
+
+\footnotesize
+\bibliographystyle{ieeetr}
+\bibliography{../references/references}
+\end{document}

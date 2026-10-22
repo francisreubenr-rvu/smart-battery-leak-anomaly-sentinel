@@ -1,0 +1,12 @@
+firmware/.pio/
+firmware/.vscode/
+tests/host_harness
+__pycache__/
+*.pyc
+.pytest_cache/
+paper/*.aux
+paper/*.log
+paper/*.bbl
+paper/*.blg
+paper/*.out
+eval/runs/*.jsonl
