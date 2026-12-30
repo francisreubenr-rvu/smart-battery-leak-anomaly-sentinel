@@ -1,101 +1,103 @@
+<p align="center">
+  <img src="docs/images/banner.webp" alt="Battery Sentinel. Watches a small battery for gas, swelling and heat, and sounds the alarm without a network. Three simulated traces rise together and the state changes from normal to alarm." width="100%">
+</p>
+
 # Smart Battery Leak and Anomaly Sentinel
 
-An ESP32 node that watches a small lithium-ion pack through three channels (VOC vapour with an
-MQ-135, case swelling with an FSR-402, temperature with a DS18B20), learns each channel's normal
-behaviour, fuses deviations into one anomaly score, and raises a local alarm that never waits
-for the network.
+A failing lithium battery can leak vapour and swell before its voltage changes. This is a small ESP32 device that watches for both, along with heat. It learns what normal looks like for each sensor, combines the three into one score, and sounds its own buzzer. The alarm never waits for the internet.
 
-RV University, School of Computer Science and Engineering, Internet of Things (CS2404), 2025-2026.
-Guide: Dr. Sheela S.
-Team: Francis Reuben R (1RUA25CSE0168), Avaneesh Rajesh Shetty (1RUA25CSE0096),
-Mohammed Affan Khan (1RUA25CSE0265), Vivek Gowda BN (1RUA25CSE0530).
+> [!IMPORTANT]
+> The results below come from simulation. The firmware compiles, but nothing has been measured on the real device yet. The gas sensor can't tell battery vapour from other fumes, so this detects a change, not a leak.
 
-![Architecture](docs/figures/architecture.png)
+![The device's own dashboard in the alarm state, with gas far above its baseline and swelling rising](docs/images/dashboard.webp)
 
-## TL;DR
+<p align="center"><sub>The dashboard the device serves over its own Wi-Fi, here fed with simulated readings.</sub></p>
 
-- **Firmware compiles** (Arduino-ESP32 core 3.3, PlatformIO): 14.8% RAM, 39.5% flash. A prebuilt
-  image is in `firmware/prebuilt/`.
-- **The detector is one header** shared by the firmware and a host test that proves it identical
-  to the Python simulator on 108,000 samples.
-- **Simulation [SIM]:** the fused adaptive detector (v2) detected 100% of gas, swelling and
-  combined events with zero false alarms per hour under modelled drift; a static boot baseline
-  (the usual hobby approach) spent 76% of a quiet run in alarm.
-- **Simulation also broke our original design** (v1 deadlocked after its first alarm) and found
-  two honest limits of v2: breath reaches WARN, and ramps slower than about 0.2 mV/s are learned
-  as drift.
-- **No hardware numbers yet.** Every figure is labelled [LIT], [SIM] or [HW-TBD]. The protocol and
-  scripts to measure them are ready.
-- **Claim:** drift-tolerant fused anomaly detection. **Not claimed:** electrolyte detection (the
-  MQ-135 is not selective).
+## What it watches
 
-## Start here
+| Signal | Sensor | Why |
+|---|---|---|
+| Gas | MQ-135 | Vapour gathering in a small space around the battery |
+| Swelling | FSR-402 | The case pressing outward on a plate |
+| Heat | DS18B20 | Whether a rise in the others came with warmth |
 
-| If you want to | Read |
-|---|---|
-| Understand the project and its claims | [docs/01_project_overview.md](docs/01_project_overview.md) |
-| Build and run it | [docs/04_setup_and_walkthrough.md](docs/04_setup_and_walkthrough.md) |
-| See the circuit and calculations | [docs/02_system_design.md](docs/02_system_design.md) |
-| Understand the algorithm | [docs/03_algorithm.md](docs/03_algorithm.md) |
-| See benchmark results | [docs/05_benchmarks_and_evals.md](docs/05_benchmarks_and_evals.md), [results/sim/results.md](results/sim/results.md) |
-| Read the paper | [paper/paper.pdf](paper/paper.pdf) |
-| Check the sources | [research/sources/README.md](research/sources/README.md), [references/](references/) |
-| See how this was made | [process/PROCESS_LOG.md](process/PROCESS_LOG.md) |
-| Prepare for the viva | [docs/09_cheat_sheet.md](docs/09_cheat_sheet.md), section 4.14 of the walkthrough |
-
-## Repository layout
-
-```
-firmware/              ESP32 firmware (PlatformIO; sentinel/ also opens in Arduino IDE)
-  sentinel/            sentinel.ino, detector.h, config.h, dashboard.h
-  prebuilt/            merged binary, flash at 0x0
-simulation/
-  python/              scenarios, detector mirror, benchmark runner
-  wokwi/               Wokwi circuit (potentiometers stand in for MQ-135 and FSR)
-tests/                 C++/Python equivalence and unit tests
-eval/                  hardware capture, analysis, noise-model fitting, trial template
-results/
-  sim/                 [SIM] benchmark tables, JSON and figures
-  hw/                  [HW-TBD] filled by eval/analyze_run.py
-  firmware_build.md    measured compile-time resources
-docs/                  design, algorithm, setup, evaluation, BOM, review, plan, cheat sheet
-  figures/             architecture, wiring, state machine (and the script that draws them)
-paper/                 paper.tex, paper.pdf, figures
-research/              literature review, synopsis claim audit, archived research report
-  sources/             one document per cited source (S01 to S24)
-references/            sources.py (single source of truth), BibTeX, IEEE and APA lists
-process/               process log (paraphrased account of the work, AI-use disclosure)
-assets/
-  images/              synopsis pages, BOM estimate, shop slip, synopsis block diagram
-  inputs/              original synopsis PDF and other inputs
+```mermaid
+flowchart LR
+  A["Three sensors<br/>once a second"] --> B["Compare each with<br/>its own normal"]
+  B --> C["One combined<br/>score"]
+  C --> D{"Too high for<br/>3 seconds?"}
+  D -->|yes| E["Buzzer and light"]
+  C -.-> F["Screen, dashboard<br/>and log"]
 ```
 
-## Quick commands
+## How well it does in simulation
+
+Twenty two-hour runs for each kind of test, indoors:
+
+| Detector | Events caught | False alarms per hour | Time spent warning when nothing is wrong |
+|---|---|---|---|
+| The usual approach: one gas reading saved at start-up | 19% | 0.51 | 76% |
+| **This one**: three sensors, each with a baseline that adapts | **100%** | **0** | **0%** |
+
+It raises the alarm about 4 seconds into a gas event and about 104 seconds into slow swelling.
+
+The simulation also showed where it falls short. Our first design locked up after one alarm, which is why this is version two. Breathing on the sensor still sets off a warning, and a very slow leak, under about 0.2 mV a second, is mistaken for normal drift. [All results](results/sim/results.md)
+
+## Build and run it
+
+**Try it without hardware.** You need Python and a C++ compiler.
 
 ```bash
-# firmware
-cd firmware && pio run -e esp32dev -t upload && pio device monitor -b 115200
-
-# tests (needs g++)
-python -m pytest tests -q
-
-# simulation benchmark
-cd simulation/python && python run_benchmarks.py --seeds 20 --hours 2 --out ../../results/sim
-
-# hardware evaluation
-python eval/capture_serial.py --port COM5 --out eval/runs/events_1.jsonl
-python eval/analyze_run.py eval/runs/*.jsonl --out results/hw/report.md
-
-# references and per-source documents
-python references/build_references.py
+git clone https://github.com/francisreubenr-rvu/smart-battery-leak-anomaly-sentinel.git
+cd smart-battery-leak-anomaly-sentinel
+pip install -r simulation/python/requirements.txt pytest
+python -m pytest tests -q        # checks the firmware's detector matches the simulator
+cd simulation/python
+python run_benchmarks.py --seeds 20 --hours 2 --out ../../results/sim
 ```
 
-## Safety
+**Put it on an ESP32** with [PlatformIO](https://platformio.org):
 
-Never puncture, crush, short, overcharge or heat a real cell. The demo uses an IPA-dampened swab,
-a thumb press and a warm hand as surrogates. Keep IPA away from the MQ-135 heater.
+```bash
+cd firmware
+pio run -e esp32dev -t upload
+pio device monitor -b 115200
+```
 
-## Academic integrity
+The [setup guide](docs/04_setup_and_walkthrough.md) covers wiring, and there is a [ready-made image](firmware/prebuilt) to flash. The parts cost ₹1,715.
 
-This repository was produced with AI assistance at the team's direction; see
-[process/PROCESS_LOG.md](process/PROCESS_LOG.md), section 17.
+> [!CAUTION]
+> Never puncture, crush, short, overcharge or heat a real battery. To test, use a swab with a little isopropyl alcohol, a thumb press and a warm hand. Keep the alcohol away from the gas sensor's heater.
+
+## Read more
+
+| To | Read |
+|---|---|
+| Understand the project | [Overview](docs/01_project_overview.md) |
+| See the circuit and sums | [System design](docs/02_system_design.md) |
+| Follow the maths | [Algorithm](docs/03_algorithm.md) |
+| Check the evidence | [Benchmarks](docs/05_benchmarks_and_evals.md) and [critical review](docs/07_critical_review.md) |
+| Read the paper | [paper.pdf](paper/paper.pdf) |
+| Check the sources | [One page for each of the 24](research/sources/README.md) |
+
+## Files
+
+```text
+firmware/      the ESP32 code and a ready-made image
+simulation/    the simulator, and a Wokwi circuit
+tests/         proof that both detectors agree
+eval/          scripts for measuring the real device
+results/       simulation results, and space for hardware ones
+docs/          design, algorithm, setup and parts
+paper/         the write-up
+research/      sources and literature review
+references/    the citation lists
+process/       how the project was made
+assets/        the original synopsis and photos
+```
+
+## Team
+
+Francis Reuben R, Avaneesh Rajesh Shetty, Mohammed Affan Khan and Vivek Gowda BN, for Internet of Things (CS2404) at RV University, guided by Dr. Sheela S.
+
+Made with AI assistance at the team's direction. [The process log](process/PROCESS_LOG.md) says how.

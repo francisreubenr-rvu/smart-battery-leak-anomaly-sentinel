@@ -41,9 +41,8 @@ artefact came to exist and which parts were produced with AI assistance.
 3. **Shop estimate slip photo** (`assets/images/shop_bill_polyman_estimate.jpeg`): the parts
    actually bought in Bengaluru, Rs 1,935 billed, Rs 220 discount, Rs 1,715 paid.
 4. **A text file of search results on semantic communication for image transmission**
-   (archived in `assets/inputs/`). It is unrelated to this
-   project. It was identified as unrelated at the start and not used for anything; it is
-   archived only because the brief asked for all material.
+   It is unrelated to this project, was identified as
+   unrelated at the start and was not used for anything. It has since been removed from the repository.
 
 ## 2. First request and how it was interpreted
 

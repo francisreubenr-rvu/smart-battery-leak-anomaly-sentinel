@@ -24,10 +24,3 @@
    "Seen during research but not cited".
 4. **Quotation rule.** Sources are paraphrased; at most one short quotation (under 15 words) per
    source.
-
-## Unrelated input
-
-`assets/inputs/unrelated_semantic_comm_search_results.txt` is a search-results file about
-semantic communication for image transmission that was attached to the original request. It is
-unrelated to this project, was not used for any claim, and is kept only because the brief was to
-archive all material.
